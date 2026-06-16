@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anti-Fraud System - Транзакции</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #0a0a1a;
+            min-height: 100vh;
+            color: #e0e0e0;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a1a3e 0%, #2d1b69 100%);
+            padding: 20px 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: #a0a0c0;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .btn-outline:hover {
+            background: rgba(255,255,255,0.05);
+            border-color: rgba(255,255,255,0.3);
+        }
+
+        .filters-section {
+            background: rgba(255,255,255,0.03);
+            padding: 20px 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .filters-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr auto auto;
+            gap: 15px;
+            align-items: end;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .filter-group label {
+            font-size: 12px;
+            color: #8888aa;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            padding: 10px 14px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            color: #e0e0e0;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .filter-group input:focus,
+        .filter-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: rgba(255,255,255,0.08);
+        }
+
+        .filter-group input::placeholder {
+            color: #666688;
+        }
+
+        .filter-group select option {
+            background: #1a1a3e;
+        }
+
+        .btn-filter {
+            padding: 10px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            height: 42px;
+            align-self: end;
+        }
+
+        .btn-filter:hover {
+            background: #7b93ff;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-reset {
+            padding: 10px 24px;
+            background: rgba(255,255,255,0.05);
+            color: #a0a0c0;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            height: 42px;
+            align-self: end;
+        }
+
+        .btn-reset:hover {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        .table-container {
+            padding: 20px 30px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        thead {
+            background: rgba(255,255,255,0.03);
+        }
+
+        th {
+            padding: 14px 16px;
+            text-align: left;
+            color: #8888aa;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid rgba(255,255,255,0.05);
+        }
+
+        /* Стили для сортируемых колонок */
+        th.sortable {
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+        }
+        th.sortable:hover {
+            background: rgba(255,255,255,0.05);
+        }
+        .sort-arrow::after {
+            content: "↕";
+            opacity: 0.3;
+            margin-left: 5px;
+        }
+        th.asc .sort-arrow::after {
+            content: "↑";
+            opacity: 1;
+        }
+        th.desc .sort-arrow::after {
+            content: "↓";
+            opacity: 1;
+        }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            color: #d0d0e0;
+        }
+
+        tr {
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        tr:hover {
+            background: rgba(255,255,255,0.03);
+        }
+
+        .risk-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .risk-badge.LOW {
+            background: rgba(46, 213, 115, 0.2);
+            color: #2ed573;
+        }
+
+        .risk-badge.MEDIUM {
+            background: rgba(255, 165, 0, 0.2);
+            color: #ffa502;
+        }
+
+        .risk-badge.HIGH {
+            background: rgba(255, 71, 87, 0.2);
+            color: #ff4757;
+        }
+
+        .score-bar {
+            width: 80px;
+            height: 6px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 3px;
+            overflow: hidden;
+            display: inline-block;
+            vertical-align: middle;
+            margin-right: 10px;
+        }
+
+        .score-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        .score-bar-fill.low {
+            background: #2ed573;
+        }
+
+        .score-bar-fill.medium {
+            background: #ffa502;
+        }
+
+        .score-bar-fill.high {
+            background: #ff4757;
+        }
+
+        .text-muted {
+            color: #666688;
+            font-size: 12px;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 30px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .pagination-info {
+            color: #8888aa;
+            font-size: 14px;
+        }
+
+        .pagination-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .page-btn {
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 6px;
+            color: #a0a0c0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .page-btn:hover:not(.disabled) {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        .page-btn.disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .page-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: linear-gradient(145deg, #1a1a3e, #2d1b69);
+            border-radius: 20px;
+            max-width: 900px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 0;
+            position: relative;
+            animation: slideUp 0.4s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            padding: 24px 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            background: inherit;
+            z-index: 10;
+            border-radius: 20px 20px 0 0;
+        }
+
+        .modal-header h2 {
+            font-size: 20px;
+        }
+
+        .modal-close {
+            background: rgba(255,255,255,0.05);
+            border: none;
+            color: #8888aa;
+            font-size: 24px;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .modal-close:hover {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .detail-card {
+            background: rgba(255,255,255,0.03);
+            border-radius: 12px;
+            padding: 16px 20px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .detail-card h4 {
+            font-size: 12px;
+            color: #8888aa;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            font-size: 14px;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-row .label {
+            color: #8888aa;
+        }
+
+        .detail-row .value {
+            color: #e0e0e0;
+            font-weight: 500;
+        }
+
+        .rules-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .rule-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 8px;
+            border-left: 3px solid;
+        }
+
+        .rule-item.severity-HIGH {
+            border-left-color: #ff4757;
+        }
+
+        .rule-item.severity-MEDIUM {
+            border-left-color: #ffa502;
+        }
+
+        .rule-item .rule-icon {
+            font-size: 18px;
+        }
+
+        .rule-item .rule-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .rule-item .rule-desc {
+            font-size: 12px;
+            color: #8888aa;
+        }
+
+        .ml-score-display {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            padding: 16px 20px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 12px;
+            margin-top: 10px;
+        }
+
+        .ml-score-display .score-item {
+            text-align: center;
+        }
+
+        .ml-score-display .score-item .number {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .ml-score-display .score-item .label {
+            font-size: 12px;
+            color: #8888aa;
+            margin-top: 4px;
+        }
+
+        .ml-score-display .score-item .number.low {
+            color: #2ed573;
+        }
+
+        .ml-score-display .score-item .number.medium {
+            color: #ffa502;
+        }
+
+        .ml-score-display .score-item .number.high {
+            color: #ff4757;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.1);
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #8888aa;
+        }
+
+        .empty-state .icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 1024px) {
+            .filters-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .filters-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+                text-align: center;
+            }
+
+            .header-actions {
+                justify-content: center;
+            }
+
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .ml-score-display {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .pagination {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <h1>📊 Транзакции</h1>
+        <div class="header-actions">
+            <a href="/transaction-form" class="btn btn-primary">➕ Новая транзакция</a>
+            <button class="btn btn-outline" onclick="refreshData()">🔄 Обновить</button>
+        </div>
+    </header>
+
+    <!-- Filters -->
+    <section class="filters-section">
+        <div class="filters-grid">
+            <div class="filter-group">
+                <label>Поиск</label>
+                <input type="text" id="searchInput" placeholder="Компания или ИНН...">
+            </div>
+            <div class="filter-group">
+                <label>Статус</label>
+                <select id="statusFilter">
+                    <option value="ALL">Все</option>
+                    <option value="LOW">Низкий риск</option>
+                    <option value="MEDIUM">Средний риск</option>
+                    <option value="HIGH">Высокий риск</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>С</label>
+                <input type="datetime-local" id="dateFrom">
+            </div>
+            <div class="filter-group">
+                <label>По</label>
+                <input type="datetime-local" id="dateTo">
+            </div>
+            <button class="btn-filter" onclick="applyFilters()">🔍 Применить</button>
+            <button class="btn-reset" onclick="resetFilters()">✖ Сбросить</button>
+        </div>
+    </section>
+
+    <!-- Table -->
+    <div class="table-container">
+        <div id="loadingIndicator" style="text-align:center;padding:40px;">
+            <div class="loading-spinner"></div>
+            <div style="margin-top:16px;color:#8888aa;">Загрузка транзакций...</div>
+        </div>
+        <div id="tableWrapper" style="display:none;">
+            <table>
+                <thead>
+                    <tr>
+                        <th data-sort="id" class="sortable">ID <span class="sort-arrow"></span></th>
+                        <th data-sort="sender_name" class="sortable">Отправитель <span class="sort-arrow"></span></th>
+                        <th data-sort="receiver_name" class="sortable">Получатель <span class="sort-arrow"></span></th>
+                        <th data-sort="amount" class="sortable">Сумма <span class="sort-arrow"></span></th>
+                        <th data-sort="transaction_type" class="sortable">Тип <span class="sort-arrow"></span></th>
+                        <th data-sort="transaction_time" class="sortable">Время <span class="sort-arrow"></span></th>
+                        <th data-sort="fraud_score" class="sortable">Риск <span class="sort-arrow"></span></th>
+                        <th>Действие</th>
+                    </tr>
+                </thead>
+                <tbody id="transactionsBody">
+                </tbody>
+            </table>
+        </div>
+        <div id="emptyState" style="display:none;" class="empty-state">
+            <div class="icon">📭</div>
+            <h3>Транзакции не найдены</h3>
+            <p style="color:#8888aa;">Попробуйте изменить параметры фильтрации</p>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination">
+        <div class="pagination-info" id="paginationInfo">Показано 0 из 0</div>
+        <div class="pagination-buttons" id="paginationButtons">
+            <button class="page-btn" onclick="changePage(-1)">◀</button>
+            <button class="page-btn active">1</button>
+            <button class="page-btn" onclick="changePage(1)">▶</button>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="detailModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📋 Детали транзакции #<span id="detailTransactionId">-</span></h2>
+                <button class="modal-close" onclick="closeModal()">✕</button>
+            </div>
+            <div class="modal-body" id="detailContent">
+                <div class="loading-spinner"></div>
+                <div style="margin-top:16px;color:#8888aa;">Загрузка деталей...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 0;
+        let totalItems = 0;
+        const LIMIT = 50;
+
+        // === НОВЫЕ ПЕРЕМЕННЫЕ ДЛЯ СОРТИРОВКИ ===
+        let currentSortBy = 'transaction_time';
+        let currentOrder = 'desc';
+
+        async function loadTransactions() {
+            const search = document.getElementById('searchInput').value;
+            const status = document.getElementById('statusFilter').value;
+            const dateFrom = document.getElementById('dateFrom').value;
+            const dateTo = document.getElementById('dateTo').value;
+
+            const params = new URLSearchParams({
+                limit: LIMIT,
+                offset: currentPage * LIMIT,
+                search: search,
+                status: status,
+                sort_by: currentSortBy,
+                order: currentOrder,
+                _: Date.now()
+            });
+
+            if (dateFrom) params.append('date_from', dateFrom);
+            if (dateTo) params.append('date_to', dateTo);
+
+            try {
+                const response = await fetch(`/api/transactions?${params}`, {
+                    cache: 'no-store'
+                });
+                const data = await response.json();
+
+                totalItems = data.total;
+                renderTransactions(data.transactions);
+                updatePagination();
+                updateSortIndicators(); // обновить стрелки после загрузки
+            } catch (error) {
+                console.error('Ошибка загрузки:', error);
+                document.getElementById('transactionsBody').innerHTML = `
+                    <tr><td colspan="8" style="text-align:center;padding:40px;color:#ff4757;">
+                        ⚠️ Ошибка загрузки данных. Проверьте подключение к серверу.
+                    </td></tr>
+                `;
+            }
+        }
+
+        function renderTransactions(transactions) {
+            const tbody = document.getElementById('transactionsBody');
+            const wrapper = document.getElementById('tableWrapper');
+            const empty = document.getElementById('emptyState');
+            const loading = document.getElementById('loadingIndicator');
+
+            loading.style.display = 'none';
+
+            if (transactions.length === 0) {
+                wrapper.style.display = 'none';
+                empty.style.display = 'block';
+                return;
+            }
+
+            wrapper.style.display = 'block';
+            empty.style.display = 'none';
+
+            tbody.innerHTML = transactions.map(t => {
+                const riskClass = t.risk_level;
+                const scoreClass = t.fraud_score < 40 ? 'low' : (t.fraud_score < 80 ? 'medium' : 'high');
+                const time = new Date(t.transaction_time).toLocaleString('ru-RU');
+                const amount = Number(t.amount).toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+                return `
+                    <tr onclick="openDetail(${t.id})">
+                        <td><strong>#${t.id}</strong></td>
+                        <td>${escapeHtml(t.sender_name)}</td>
+                        <td>${escapeHtml(t.receiver_name)}</td>
+                        <td><strong>${amount}</strong> ${t.currency}</td>
+                        <td><span class="text-muted">${t.transaction_type}</span></td>
+                        <td><span class="text-muted">${time}</span></td>
+                        <td>
+                            <span class="risk-badge ${riskClass}">${riskClass}</span>
+                            <div class="score-bar">
+                                <div class="score-bar-fill ${scoreClass}" style="width:${t.fraud_score}%"></div>
+                            </div>
+                            ${t.fraud_score}
+                        </td>
+                        <td><span style="color:#667eea;">↗ Подробнее</span></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function updatePagination() {
+            const totalPages = Math.ceil(totalItems / LIMIT);
+            const info = document.getElementById('paginationInfo');
+            const buttons = document.getElementById('paginationButtons');
+
+            const start = currentPage * LIMIT + 1;
+            const end = Math.min((currentPage + 1) * LIMIT, totalItems);
+            info.textContent = `Показано ${start}-${end} из ${totalItems}`;
+
+            buttons.innerHTML = `
+                <button class="page-btn ${currentPage === 0 ? 'disabled' : ''}" onclick="changePage(-1)">◀</button>
+                ${Array.from({length: Math.min(totalPages, 5)}, (_, i) => {
+                    const pageNum = i;
+                    return `<button class="page-btn ${pageNum === currentPage ? 'active' : ''}" onclick="goToPage(${pageNum})">${pageNum + 1}</button>`;
+                }).join('')}
+                <button class="page-btn ${currentPage >= totalPages - 1 ? 'disabled' : ''}" onclick="changePage(1)">▶</button>
+            `;
+        }
+
+        function changePage(delta) {
+            const totalPages = Math.ceil(totalItems / LIMIT);
+            const newPage = currentPage + delta;
+            if (newPage < 0 || newPage >= totalPages) return;
+            currentPage = newPage;
+            loadTransactions();
+        }
+
+        function goToPage(page) {
+            currentPage = page;
+            loadTransactions();
+        }
+
+        function applyFilters() {
+            currentPage = 0;
+            loadTransactions();
+        }
+
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('statusFilter').value = 'ALL';
+            document.getElementById('dateFrom').value = '';
+            document.getElementById('dateTo').value = '';
+            currentPage = 0;
+            // Сброс сортировки на дефолтную (по времени, по убыванию)
+            currentSortBy = 'transaction_time';
+            currentOrder = 'desc';
+            loadTransactions();
+        }
+
+        function refreshData() {
+            loadTransactions();
+        }
+
+        // ========== ОБРАБОТКА СОРТИРОВКИ ==========
+        function handleSort(column) {
+            if (currentSortBy === column) {
+                // Меняем направление
+                currentOrder = (currentOrder === 'desc') ? 'asc' : 'desc';
+            } else {
+                currentSortBy = column;
+                currentOrder = 'desc'; // по умолчанию по убыванию для нового столбца
+            }
+            currentPage = 0; // сброс на первую страницу
+            loadTransactions();
+        }
+
+        function updateSortIndicators() {
+            document.querySelectorAll('th.sortable').forEach(th => {
+                th.classList.remove('asc', 'desc');
+                if (th.dataset.sort === currentSortBy) {
+                    th.classList.add(currentOrder);
+                }
+            });
+        }
+
+        // Навешиваем обработчики на заголовки
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('th.sortable').forEach(th => {
+                th.addEventListener('click', () => {
+                    const column = th.dataset.sort;
+                    if (column) handleSort(column);
+                });
+            });
+            // Загружаем данные
+            loadTransactions();
+        });
+
+        // ========== ДЕТАЛЬНАЯ ИНФОРМАЦИЯ ==========
+        async function openDetail(transactionId) {
+            const modal = document.getElementById('detailModal');
+            const content = document.getElementById('detailContent');
+            modal.classList.add('active');
+
+            document.getElementById('detailTransactionId').textContent = transactionId;
+            content.innerHTML = '<div class="loading-spinner"></div><div style="margin-top:16px;color:#8888aa;">Загрузка деталей...</div>';
+
+            try {
+                const response = await fetch(`/api/transactions/${transactionId}/full`);
+                const data = await response.json();
+
+                if (response.ok) {
+                    renderDetail(data, content);
+                } else {
+                    content.innerHTML = `
+                        <div style="text-align:center;padding:40px;color:#ff4757;">
+                            ⚠️ ${data.detail || 'Ошибка загрузки деталей'}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                content.innerHTML = `
+                    <div style="text-align:center;padding:40px;color:#ff4757;">
+                        ⚠️ Ошибка подключения к серверу
+                    </div>
+                `;
+            }
+        }
+
+        function renderDetail(data, container) {
+            const t = data.transaction;
+            const sender = data.sender;
+            const receiver = data.receiver;
+            const features = data.features;
+            const result = data.fraud_result;
+
+            const time = new Date(t.transaction_time).toLocaleString('ru-RU');
+            const amount = Number(t.amount).toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const riskClass = t.risk_level;
+
+            const mlRiskClass = result && result.ml_risk_level ? result.ml_risk_level.toLowerCase() : 'low';
+            const totalScore = result ? result.total_score : 0;
+            const totalRiskClass = totalScore < 40 ? 'low' : (totalScore < 80 ? 'medium' : 'high');
+
+            let rulesHtml = '';
+            if (result && result.triggered_rules && result.triggered_rules.length > 0) {
+                rulesHtml = result.triggered_rules.map(rule => `
+                    <div class="rule-item severity-${rule.severity}">
+                        <span class="rule-icon">${rule.severity === 'HIGH' ? '🔴' : '🟡'}</span>
+                        <div>
+                            <div class="rule-name">${rule.name}</div>
+                            <div class="rule-desc">${rule.description}</div>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                rulesHtml = '<div style="color:#2ed573;padding:10px;">✅ Нет сработавших правил</div>';
+            }
+
+            container.innerHTML = `
+                <div style="margin-bottom:24px;">
+                    <div class="risk-badge ${riskClass}" style="font-size:16px;padding:6px 16px;">
+                        Уровень риска: ${riskClass}
+                    </div>
+                    <span style="margin-left:16px;color:#8888aa;">Общий счет: <strong style="color:${totalScore < 40 ? '#2ed573' : (totalScore < 80 ? '#ffa502' : '#ff4757')}">${totalScore}</strong></span>
+                </div>
+
+                <div class="detail-grid">
+                    <div class="detail-card">
+                        <h4>📤 Отправитель</h4>
+                        <div class="detail-row"><span class="label">Компания</span><span class="value">${escapeHtml(sender.company_name)}</span></div>
+                        <div class="detail-row"><span class="label">ИНН</span><span class="value">${sender.inn}</span></div>
+                        <div class="detail-row"><span class="label">Счет</span><span class="value">${sender.account_number}</span></div>
+                        <div class="detail-row"><span class="label">Страна</span><span class="value">${sender.country}</span></div>
+                    </div>
+
+                    <div class="detail-card">
+                        <h4>📥 Получатель</h4>
+                        <div class="detail-row"><span class="label">Компания</span><span class="value">${escapeHtml(receiver.company_name)}</span></div>
+                        <div class="detail-row"><span class="label">ИНН</span><span class="value">${receiver.inn}</span></div>
+                        <div class="detail-row"><span class="label">Счет</span><span class="value">${receiver.account_number}</span></div>
+                        <div class="detail-row"><span class="label">Страна</span><span class="value">${receiver.country}</span></div>
+                    </div>
+
+                    <div class="detail-card" style="grid-column:1/-1;">
+                        <h4>💰 Информация о транзакции</h4>
+                        <div class="detail-row"><span class="label">Сумма</span><span class="value"><strong>${amount}</strong> ${t.currency}</span></div>
+                        <div class="detail-row"><span class="label">Тип</span><span class="value">${t.transaction_type}</span></div>
+                        <div class="detail-row"><span class="label">Назначение</span><span class="value">${escapeHtml(t.payment_purpose)}</span></div>
+                        <div class="detail-row"><span class="label">Время</span><span class="value">${time}</span></div>
+                    </div>
+
+                    ${features ? `
+                    <div class="detail-card" style="grid-column:1/-1;">
+                        <h4>📊 Признаки транзакции</h4>
+                        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+                            <div class="detail-row"><span class="label">Транзакций за 10 мин</span><span class="value">${features.transactions_last_10_minutes}</span></div>
+                            <div class="detail-row"><span class="label">Транзакций за час</span><span class="value">${features.transactions_last_hour}</span></div>
+                            <div class="detail-row"><span class="label">Транзакций за день</span><span class="value">${features.transactions_last_day}</span></div>
+                            <div class="detail-row"><span class="label">Сумма за час</span><span class="value">${features.total_amount_last_hour.toFixed(2)}</span></div>
+                            <div class="detail-row"><span class="label">Сумма за день</span><span class="value">${features.total_amount_last_day.toFixed(2)}</span></div>
+                            <div class="detail-row"><span class="label">Средняя сумма</span><span class="value">${features.average_amount_last_day.toFixed(2)}</span></div>
+                            <div class="detail-row"><span class="label">Уникальных получателей</span><span class="value">${features.unique_receivers_last_day}</span></div>
+                            <div class="detail-row"><span class="label">Новый получатель</span><span class="value">${features.receiver_is_new ? '✅ Да' : '❌ Нет'}</span></div>
+                            <div class="detail-row"><span class="label">Отклонение суммы</span><span class="value">${features.amount_deviation.toFixed(2)}x</span></div>
+                            <div class="detail-row"><span class="label">Ночная транзакция</span><span class="value">${features.is_night_transaction ? '🌙 Да' : '☀️ Нет'}</span></div>
+                            <div class="detail-row"><span class="label">Международная</span><span class="value">${features.is_international ? '🌍 Да' : '🏠 Нет'}</span></div>
+                            <div class="detail-row"><span class="label">Одинаковый счет</span><span class="value">${features.same_account ? '⚠️ Да' : '❌ Нет'}</span></div>
+                        </div>
+                    </div>
+                    ` : ''}
+
+                    ${result ? `
+                    <div class="detail-card" style="grid-column:1/-1;">
+                        <h4>🧠 ML Результаты</h4>
+                        <div class="ml-score-display">
+                            <div class="score-item">
+                                <div class="number ${mlRiskClass}">${result.ml_score}</div>
+                                <div class="label">ML Score</div>
+                            </div>
+                            <div class="score-item">
+                                <div class="number ${mlRiskClass}">${(result.ml_fraud_probability * 100).toFixed(1)}%</div>
+                                <div class="label">Вероятность фрода</div>
+                            </div>
+                            <div class="score-item">
+                                <div class="number ${mlRiskClass}">${result.ml_risk_level}</div>
+                                <div class="label">ML Уровень риска</div>
+                            </div>
+                            <div class="score-item">
+                                <div class="number ${totalRiskClass}">${result.total_score}</div>
+                                <div class="label">Общий счет</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="detail-card" style="grid-column:1/-1;">
+                        <h4>⚡ Сработавшие правила</h4>
+                        <div class="rules-list">${rulesHtml}</div>
+                    </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function closeModal() {
+            document.getElementById('detailModal').classList.remove('active');
+        }
+
+        document.getElementById('detailModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
